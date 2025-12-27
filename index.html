@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="icon" href="data:,">
     <title>Новогодний Опрос 2026</title>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,11 +12,11 @@
 
     <style>
         :root {
-            --primary: #FF3B30; /* Праздничный красный */
-            --bg: #0F172A;      /* Глубокий синий */
-            --card: #1E293B;    /* Светлее синий */
+            --primary: #FF3B30;
+            --bg: #0F172A;
+            --card: #1E293B;
             --text: #F8FAFC;
-            --accent: #F59E0B;  /* Золотой */
+            --accent: #F59E0B;
         }
 
         * {
@@ -38,7 +39,6 @@
             background-image: radial-gradient(circle at top right, #334155 0%, var(--bg) 40%);
         }
 
-        /* Контейнер приложения */
         .app-container {
             width: 100%;
             max-width: 500px;
@@ -50,7 +50,6 @@
             position: relative;
         }
 
-        /* Стили карточек/экранов */
         .screen {
             display: none;
             flex-direction: column;
@@ -73,7 +72,6 @@
         h2 { font-weight: 600; font-size: 22px; }
         p { color: #94A3B8; margin-bottom: 30px; font-size: 14px; }
 
-        /* Поля ввода */
         input[type="text"], input[type="number"], select, textarea {
             width: 100%;
             padding: 16px;
@@ -91,7 +89,6 @@
             box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
         }
 
-        /* Кнопки */
         .btn {
             background: linear-gradient(135deg, var(--primary), #D9281E);
             color: white;
@@ -114,7 +111,6 @@
             margin-top: 10px;
         }
 
-        /* Слайдер и опции */
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -137,7 +133,6 @@
             background: #2D3A4F;
         }
 
-        /* Статистика */
         .stats-container {
             width: 100%;
             max-height: 70vh;
@@ -167,7 +162,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Прогресс бар */
         .progress-bar {
             position: absolute;
             top: 0;
@@ -217,15 +211,15 @@
 
     <script>
         // ==========================================
-        // НАСТРОЙКИ SUPABASE (ВСТАВЬТЕ СВОИ ДАННЫЕ!)
+        // НАСТРОЙКИ SUPABASE
         // ==========================================
         const SUPABASE_URL = 'https://teaixnfvezqghorhjiyl.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlYWl4bmZ2ZXpxZ2hvcmhqaXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4MzQ1NDYsImV4cCI6MjA4MjQxMDU0Nn0.g7WeXk414ySnUXNrUryZw4EOCYEXdKkFmaECIZ542cI';
         // ==========================================
 
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // ИСПРАВЛЕНИЕ: Используем имя 'sbClient' вместо 'supabase', чтобы избежать конфликта с библиотекой
+        const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Данные опроса
         let userData = {
             name: '',
             answers: {}
@@ -233,7 +227,6 @@
 
         let currentQuestionIndex = 0;
 
-        // Структура вопросов "Алгоритма"
         const questions = [
             {
                 key: 'alcohol_pref',
@@ -274,8 +267,6 @@
             }
         ];
 
-        // --- ЛОГИКА ИНТЕРФЕЙСА ---
-
         function startSurvey() {
             const nameInput = document.getElementById('userName');
             if (!nameInput.value.trim()) {
@@ -305,7 +296,6 @@
 
             if (q.type === 'text' || q.type === 'number') {
                 contentDiv.innerHTML = `<input type="${q.type}" id="currInput" placeholder="${q.placeholder}" autocomplete="off">`;
-                // Автофокус для удобства
                 setTimeout(() => document.getElementById('currInput').focus(), 100);
             } 
             else if (q.type === 'textarea') {
@@ -333,7 +323,6 @@
             document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
             el.classList.add('selected');
             document.getElementById('currInput').value = value;
-            // Небольшая задержка и автопереход для грида
             setTimeout(nextQuestion, 300);
         }
 
@@ -342,15 +331,12 @@
             const val = input.value.trim();
             const q = questions[currentQuestionIndex];
 
-            // Валидация
-            if (!val && q.type !== 'textarea') { // Пожелания могут быть пустыми
+            if (!val && q.type !== 'textarea') {
                 alert('Пожалуйста, ответьте на вопрос');
                 return;
             }
 
-            // Сохраняем ответ
             userData.answers[q.key] = val;
-
             currentQuestionIndex++;
 
             if (currentQuestionIndex < questions.length) {
@@ -360,14 +346,13 @@
             }
         }
 
-        // --- ЛОГИКА БАЗЫ ДАННЫХ ---
-
         async function finishSurvey() {
             const btn = document.getElementById('nextBtn');
             btn.innerText = 'Сохранение...';
             btn.classList.add('loading');
 
-            const { error } = await supabase
+            // Используем sbClient
+            const { error } = await sbClient
                 .from('ny_party')
                 .insert({
                     user_name: userData.name,
@@ -393,12 +378,14 @@
             const content = document.getElementById('statsContent');
             content.innerHTML = '<p>Загружаем данные...</p>';
 
-            const { data, error } = await supabase
+            // Используем sbClient
+            const { data, error } = await sbClient
                 .from('ny_party')
                 .select('*');
 
             if (error) {
                 content.innerHTML = 'Ошибка загрузки';
+                console.error(error);
                 return;
             }
 
@@ -407,22 +394,20 @@
                 return;
             }
 
-            // Аналитика
             const totalPeople = data.length;
-            
-            // Средний бюджет
             const totalBudget = data.reduce((acc, row) => acc + (row.budget || 0), 0);
             const avgBudget = Math.round(totalBudget / totalPeople);
 
-            // Топ алкоголь
             const alcoMap = {};
-            data.forEach(r => { alcoMap[r.alcohol_pref] = (alcoMap[r.alcohol_pref] || 0) + 1; });
-            const topAlcohol = Object.keys(alcoMap).reduce((a, b) => alcoMap[a] > alcoMap[b] ? a : b);
+            data.forEach(r => { if(r.alcohol_pref) alcoMap[r.alcohol_pref] = (alcoMap[r.alcohol_pref] || 0) + 1; });
+            
+            // Защита если нет алкоголя в базе
+            let topAlcohol = "Нет данных";
+            if (Object.keys(alcoMap).length > 0) {
+                topAlcohol = Object.keys(alcoMap).reduce((a, b) => alcoMap[a] > alcoMap[b] ? a : b);
+            }
 
-            // Салаты (список)
             const salads = data.map(r => r.salad_pref).filter(Boolean).join(', ');
-
-            // Общее кол-во колбас
             const avgSausage = Math.round(data.reduce((acc, row) => acc + (row.sausage_count || 0), 0) / totalPeople);
 
             content.innerHTML = `
