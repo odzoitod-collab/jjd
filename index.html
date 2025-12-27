@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Новогодний Опрос 2025</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #FF3B30; /* Праздничный красный */
+            --bg: #0F172A;      /* Глубокий синий */
+            --card: #1E293B;    /* Светлее синий */
+            --text: #F8FAFC;
+            --accent: #F59E0B;  /* Золотой */
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: radial-gradient(circle at top right, #334155 0%, var(--bg) 40%);
+        }
+
+        /* Контейнер приложения */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Стили карточек/экранов */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+            width: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1, h2 {
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        h1 { font-weight: 800; font-size: 28px; color: var(--accent); }
+        h2 { font-weight: 600; font-size: 22px; }
+        p { color: #94A3B8; margin-bottom: 30px; font-size: 14px; }
+
+        /* Поля ввода */
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid #334155;
+            background: var(--card);
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        /* Кнопки */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), #D9281E);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 59, 48, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #334155;
+            box-shadow: none;
+            margin-top: 10px;
+        }
+
+        /* Слайдер и опции */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        .option-card.selected {
+            border-color: var(--accent);
+            background: #2D3A4F;
+        }
+
+        /* Статистика */
+        .stats-container {
+            width: 100%;
+            max-height: 70vh;
+            overflow-y: auto;
+            text-align: left;
+            padding-right: 5px;
+        }
+
+        .stat-item {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .loading { opacity: 0.7; pointer-events: none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Прогресс бар */
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="app-container">
+        
+        <div id="screen-welcome" class="screen active">
+            <h1>🎉 Новый Год 2025</h1>
+            <p>Мы готовим идеальную вечеринку. Ответь на пару вопросов, чтобы алгорим подобрал лучшее меню.</p>
+            <input type="text" id="userName" placeholder="Как тебя зовут?" autocomplete="off">
+            <button class="btn" onclick="startSurvey()">Поехали!</button>
+            <button class="btn btn-secondary" style="font-size: 14px; padding: 12px;" onclick="showStats()">Смотреть статистику</button>
+        </div>
+
+        <div id="screen-quiz" class="screen">
+            <h2 id="qTitle">Вопрос</h2>
+            <div id="qContent"></div>
+            <button class="btn" id="nextBtn" onclick="nextQuestion()">Далее</button>
+        </div>
+
+        <div id="screen-finish" class="screen">
+            <h1>✅ Готово!</h1>
+            <p>Твои предпочтения сохранены в базу данных. Мы учтем каждое пожелание!</p>
+            <button class="btn" onclick="showStats()">Посмотреть общую статистику</button>
+        </div>
+
+        <div id="screen-stats" class="screen">
+            <h2>📊 Статистика Party</h2>
+            <div id="statsContent" class="stats-container">
+                Загрузка...
+            </div>
+            <button class="btn btn-secondary" onclick="location.reload()">На главную</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // НАСТРОЙКИ SUPABASE (ВСТАВЬТЕ СВОИ ДАННЫЕ!)
+        // ==========================================
+        const SUPABASE_URL = 'https://teaixnfvezqghorhjiyl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlYWl4bmZ2ZXpxZ2hvcmhqaXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4MzQ1NDYsImV4cCI6MjA4MjQxMDU0Nn0.g7WeXk414ySnUXNrUryZw4EOCYEXdKkFmaECIZ542cI';
+        // ==========================================
+
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // Данные опроса
+        let userData = {
+            name: '',
+            answers: {}
+        };
+
+        let currentQuestionIndex = 0;
+
+        // Структура вопросов "Алгоритма"
+        const questions = [
+            {
+                key: 'alcohol_pref',
+                title: '🍷 Что будем пить?',
+                type: 'select',
+                options: ['Виски/Бурбон', 'Вино (Красное/Белое)', 'Шампанское', 'Водка', 'Коктейли', 'Я не пью'],
+                placeholder: 'Выбери напиток'
+            },
+            {
+                key: 'food_pref',
+                title: '🍖 Главное блюдо',
+                type: 'grid',
+                options: ['Стейки', 'Шашлык', 'Рыба', 'Утка', 'Суши', 'Веган']
+            },
+            {
+                key: 'salad_pref',
+                title: '🥗 Какой салат обязан быть?',
+                type: 'text',
+                placeholder: 'Оливье? Шуба? Цезарь?'
+            },
+            {
+                key: 'sausage_count',
+                title: '🥓 Сколько видов нарезки/колбасы нужно?',
+                type: 'number',
+                placeholder: 'Введи число (например: 3)'
+            },
+            {
+                key: 'budget',
+                title: '💸 На какой бюджет (грн) рассчитываешь?',
+                type: 'number',
+                placeholder: 'Например: 1500'
+            },
+            {
+                key: 'wishes',
+                title: '✨ Есть особые пожелания или аллергии?',
+                type: 'textarea',
+                placeholder: 'Напиши сюда все, что важно...'
+            }
+        ];
+
+        // --- ЛОГИКА ИНТЕРФЕЙСА ---
+
+        function startSurvey() {
+            const nameInput = document.getElementById('userName');
+            if (!nameInput.value.trim()) {
+                alert('Пожалуйста, введи имя!');
+                return;
+            }
+            userData.name = nameInput.value.trim();
+            switchScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function updateProgress() {
+            const percent = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('qTitle').innerText = q.title.replace('{name}', userData.name);
+            const contentDiv = document.getElementById('qContent');
+            contentDiv.innerHTML = '';
+
+            if (q.type === 'text' || q.type === 'number') {
+                contentDiv.innerHTML = `<input type="${q.type}" id="currInput" placeholder="${q.placeholder}" autocomplete="off">`;
+                // Автофокус для удобства
+                setTimeout(() => document.getElementById('currInput').focus(), 100);
+            } 
+            else if (q.type === 'textarea') {
+                contentDiv.innerHTML = `<textarea id="currInput" rows="4" placeholder="${q.placeholder}"></textarea>`;
+            }
+            else if (q.type === 'select') {
+                let html = `<select id="currInput"><option value="" disabled selected>${q.placeholder}</option>`;
+                q.options.forEach(opt => html += `<option value="${opt}">${opt}</option>`);
+                html += `</select>`;
+                contentDiv.innerHTML = html;
+            }
+            else if (q.type === 'grid') {
+                let html = `<div class="options-grid">`;
+                q.options.forEach(opt => {
+                    html += `<div class="option-card" onclick="selectOption(this, '${opt}')">${opt}</div>`;
+                });
+                html += `</div><input type="hidden" id="currInput">`;
+                contentDiv.innerHTML = html;
+            }
+
+            updateProgress();
+        }
+
+        function selectOption(el, value) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('currInput').value = value;
+            // Небольшая задержка и автопереход для грида
+            setTimeout(nextQuestion, 300);
+        }
+
+        async function nextQuestion() {
+            const input = document.getElementById('currInput');
+            const val = input.value.trim();
+            const q = questions[currentQuestionIndex];
+
+            // Валидация
+            if (!val && q.type !== 'textarea') { // Пожелания могут быть пустыми
+                alert('Пожалуйста, ответьте на вопрос');
+                return;
+            }
+
+            // Сохраняем ответ
+            userData.answers[q.key] = val;
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                await finishSurvey();
+            }
+        }
+
+        // --- ЛОГИКА БАЗЫ ДАННЫХ ---
+
+        async function finishSurvey() {
+            const btn = document.getElementById('nextBtn');
+            btn.innerText = 'Сохранение...';
+            btn.classList.add('loading');
+
+            const { error } = await supabase
+                .from('ny_party')
+                .insert({
+                    user_name: userData.name,
+                    alcohol_pref: userData.answers.alcohol_pref,
+                    food_pref: userData.answers.food_pref,
+                    salad_pref: userData.answers.salad_pref,
+                    sausage_count: parseInt(userData.answers.sausage_count) || 0,
+                    budget: parseInt(userData.answers.budget) || 0,
+                    wishes: userData.answers.wishes
+                });
+
+            if (error) {
+                alert('Ошибка сохранения: ' + error.message);
+                btn.innerText = 'Попробовать снова';
+                btn.classList.remove('loading');
+            } else {
+                switchScreen('screen-finish');
+            }
+        }
+
+        async function showStats() {
+            switchScreen('screen-stats');
+            const content = document.getElementById('statsContent');
+            content.innerHTML = '<p>Загружаем данные...</p>';
+
+            const { data, error } = await supabase
+                .from('ny_party')
+                .select('*');
+
+            if (error) {
+                content.innerHTML = 'Ошибка загрузки';
+                return;
+            }
+
+            if (data.length === 0) {
+                content.innerHTML = '<p>Пока никто не голосовал.</p>';
+                return;
+            }
+
+            // Аналитика
+            const totalPeople = data.length;
+            
+            // Средний бюджет
+            const totalBudget = data.reduce((acc, row) => acc + (row.budget || 0), 0);
+            const avgBudget = Math.round(totalBudget / totalPeople);
+
+            // Топ алкоголь
+            const alcoMap = {};
+            data.forEach(r => { alcoMap[r.alcohol_pref] = (alcoMap[r.alcohol_pref] || 0) + 1; });
+            const topAlcohol = Object.keys(alcoMap).reduce((a, b) => alcoMap[a] > alcoMap[b] ? a : b);
+
+            // Салаты (список)
+            const salads = data.map(r => r.salad_pref).filter(Boolean).join(', ');
+
+            // Общее кол-во колбас
+            const avgSausage = Math.round(data.reduce((acc, row) => acc + (row.sausage_count || 0), 0) / totalPeople);
+
+            content.innerHTML = `
+                <div class="stat-item">
+                    <div style="font-size:12px; color:#94A3B8;">Всего участников</div>
+                    <div class="stat-value">👤 ${totalPeople}</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size:12px; color:#94A3B8;">Средний бюджет</div>
+                    <div class="stat-value">💰 ${avgBudget} грн</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size:12px; color:#94A3B8;">Лидер по алкоголю</div>
+                    <div class="stat-value">🏆 ${topAlcohol}</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size:12px; color:#94A3B8;">В среднем видов нарезки</div>
+                    <div class="stat-value">🥓 ${avgSausage} вида</div>
+                </div>
+                <div class="stat-item">
+                    <div style="font-size:12px; color:#94A3B8;">Запросы на салаты</div>
+                    <div style="margin-top:5px; font-size:14px; line-height:1.4;">${salads}</div>
+                </div>
+                <h3>Кто голосовал:</h3>
+                <div style="font-size:14px; color:#ccc;">
+                    ${data.map(u => `• ${u.user_name}`).join('<br>')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
