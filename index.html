@@ -4,19 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" href="data:,">
-    <title>Новогодний Опрос 2026</title>
+    <title>New Year 2026 Party</title>
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --primary: #FF3B30;
-            --bg: #0F172A;
-            --card: #1E293B;
+            --bg-grad: radial-gradient(circle at 10% 20%, #201a30 0%, #0a0e17 90%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #7C3AED; /* Фиолетовый неон */
+            --accent: #2DD4BF;  /* Тиффани */
             --text: #F8FAFC;
-            --accent: #F59E0B;
+            --text-muted: #94A3B8;
         }
 
         * {
@@ -26,8 +27,8 @@
         }
 
         body {
-            font-family: 'Montserrat', sans-serif;
-            background-color: var(--bg);
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-grad);
             color: var(--text);
             margin: 0;
             padding: 0;
@@ -36,175 +37,230 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            background-image: radial-gradient(circle at top right, #334155 0%, var(--bg) 40%);
+        }
+
+        /* Эффект шума на фоне для премиальности */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1IiBoZWlnaHQ9IjUiPgo8cmVjdCB3aWR0aD0iNSIgaGVpZ2h0PSI1IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+');
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: -1;
         }
 
         .app-container {
             width: 100%;
-            max-width: 500px;
+            max-width: 480px;
             height: 100%;
-            padding: 20px;
+            padding: 24px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             position: relative;
+            justify-content: center;
         }
 
+        /* Стили экранов */
         .screen {
             display: none;
             flex-direction: column;
-            align-items: center;
-            text-align: center;
-            animation: fadeIn 0.5s ease;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            height: 100%;
+            justify-content: center;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 { font-weight: 800; font-size: 36px; margin: 0 0 16px 0; background: linear-gradient(to right, #fff, #94A3B8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        h2 { font-weight: 600; font-size: 24px; margin-bottom: 12px; }
+        p { color: var(--text-muted); font-size: 15px; line-height: 1.5; margin-bottom: 32px; font-weight: 300; }
+
+        /* Кастомные инпуты */
+        .custom-input {
             width: 100%;
-        }
-
-        .screen.active {
-            display: flex;
-        }
-
-        h1, h2 {
-            margin-bottom: 20px;
-            line-height: 1.3;
-        }
-
-        h1 { font-weight: 800; font-size: 28px; color: var(--accent); }
-        h2 { font-weight: 600; font-size: 22px; }
-        p { color: #94A3B8; margin-bottom: 30px; font-size: 14px; }
-
-        input[type="text"], input[type="number"], select, textarea {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            border: 2px solid #334155;
-            background: var(--card);
-            color: white;
-            font-size: 16px;
-            margin-bottom: 20px;
-            transition: 0.3s;
-        }
-
-        input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
-        }
-
-        .btn {
-            background: linear-gradient(135deg, var(--primary), #D9281E);
-            color: white;
+            background: transparent;
             border: none;
-            padding: 18px 30px;
+            border-bottom: 2px solid var(--glass-border);
+            color: #fff;
+            font-size: 20px;
+            padding: 16px 0;
+            margin-bottom: 40px;
+            transition: 0.3s;
+            border-radius: 0;
+        }
+        .custom-input::placeholder { color: #475569; }
+        .custom-input:focus { border-bottom-color: var(--accent); }
+
+        textarea.custom-input {
+            border: 1px solid var(--glass-border);
             border-radius: 16px;
-            font-size: 18px;
-            font-weight: 600;
+            padding: 16px;
+            height: 120px;
+            resize: none;
+            background: rgba(0,0,0,0.2);
+        }
+        textarea.custom-input:focus { border-color: var(--accent); }
+
+        /* Кнопки */
+        .btn-primary {
+            background: var(--text);
+            color: #000;
+            border: none;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
             width: 100%;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(255, 59, 48, 0.4);
-            transition: transform 0.2s;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
+        .btn-primary:active { transform: scale(0.96); opacity: 0.9; }
 
-        .btn:active { transform: scale(0.98); }
-        .btn-secondary {
-            background: transparent;
-            border: 2px solid #334155;
-            box-shadow: none;
-            margin-top: 10px;
-        }
-
-        .options-grid {
+        /* Кнопки Да/Нет */
+        .yes-no-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            width: 100%;
+            gap: 16px;
             margin-bottom: 20px;
         }
-
-        .option-card {
-            background: var(--card);
-            padding: 15px;
-            border-radius: 12px;
+        .btn-choice {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            padding: 24px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 600;
             cursor: pointer;
-            border: 2px solid transparent;
             transition: 0.3s;
         }
+        .btn-choice:active { background: rgba(255,255,255,0.1); }
 
-        .option-card.selected {
-            border-color: var(--accent);
-            background: #2D3A4F;
-        }
-
-        .stats-container {
-            width: 100%;
-            max-height: 70vh;
-            overflow-y: auto;
-            text-align: left;
-            padding-right: 5px;
-        }
-
-        .stat-item {
-            background: var(--card);
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            border-left: 4px solid var(--accent);
-        }
-        
-        .stat-value {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .loading { opacity: 0.7; pointer-events: none; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .progress-bar {
+        /* Прогресс */
+        .progress-container {
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 24px;
+            left: 24px;
+            right: 24px;
             height: 4px;
+            background: var(--glass);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
             background: var(--accent);
             width: 0%;
-            transition: width 0.3s;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* Статистика */
+        .stats-wrapper {
+            height: 100%;
+            overflow-y: auto;
+            padding-top: 20px;
+            padding-bottom: 80px; /* место для кнопки */
+        }
+        
+        /* Скроллбар */
+        .stats-wrapper::-webkit-scrollbar { width: 4px; }
+        .stats-wrapper::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-title {
+            color: var(--accent);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        .stat-list-item {
+            font-size: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+        }
+        .stat-list-item:last-child { border-bottom: none; }
+        .stat-author { color: var(--text-muted); font-size: 12px; margin-left: 10px; }
+
+        .bottom-action {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            padding: 16px;
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 10px;
+            font-size: 14px;
         }
     </style>
 </head>
 <body>
 
-    <div class="progress-bar" id="progressBar"></div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
 
     <div class="app-container">
         
-        <div id="screen-welcome" class="screen active">
-            <h1>🎉 Новый Год 2026</h1>
-            <p>Мы готовим идеальную вечеринку. Ответь на пару вопросов, чтобы алгорим подобрал лучшее меню.</p>
-            <input type="text" id="userName" placeholder="Как тебя зовут?" autocomplete="off">
-            <button class="btn" onclick="startSurvey()">Поехали!</button>
-            <button class="btn btn-secondary" style="font-size: 14px; padding: 12px;" onclick="showStats()">Смотреть статистику</button>
+        <div id="step-0" class="screen active">
+            <h1>PARTY 2026</h1>
+            <p>Чтобы праздник удался, нам нужно точно знать твои желания. Никаких галочек — пиши всё подробно.</p>
+            <input type="text" class="custom-input" id="inputName" placeholder="Твое имя..." autocomplete="off">
+            <button class="btn-primary" onclick="nextStep()">Начать</button>
+            <button class="btn-ghost" onclick="loadStats()">Смотреть статистику</button>
         </div>
 
-        <div id="screen-quiz" class="screen">
-            <h2 id="qTitle">Вопрос</h2>
-            <div id="qContent"></div>
-            <button class="btn" id="nextBtn" onclick="nextQuestion()">Далее</button>
-        </div>
-
-        <div id="screen-finish" class="screen">
-            <h1>✅ Готово!</h1>
-            <p>Твои предпочтения сохранены в базу данных. Мы учтем каждое пожелание!</p>
-            <button class="btn" onclick="showStats()">Посмотреть общую статистику</button>
-        </div>
-
-        <div id="screen-stats" class="screen">
-            <h2>📊 Статистика Party</h2>
-            <div id="statsContent" class="stats-container">
-                Загрузка...
+        <div id="dynamic-screen" class="screen">
+            <h2 id="qTitle">...</h2>
+            <p id="qDesc">...</p>
+            <div id="qInputArea"></div>
+            <div class="bottom-action">
+                <button id="nextBtn" class="btn-primary" onclick="nextStep()">Дальше</button>
             </div>
-            <button class="btn btn-secondary" onclick="location.reload()">На главную</button>
+        </div>
+
+        <div id="step-finish" class="screen">
+            <h1>Сохранено!</h1>
+            <p>Твои ответы улетели в базу. Спасибо, что помог организовать лучший Новый Год.</p>
+            <button class="btn-primary" onclick="loadStats()">Посмотреть общий список</button>
+        </div>
+
+        <div id="step-stats" class="screen" style="display: none; justify-content: flex-start;">
+            <div style="margin-bottom: 20px;">
+                <h2>📊 Вишлист гостей</h2>
+                <p style="margin-bottom: 10px;">Сводка пожеланий в реальном времени.</p>
+            </div>
+            <div id="statsContent" class="stats-wrapper">
+                Loading...
+            </div>
+            <div style="position: absolute; bottom: 20px; left: 24px; right: 24px; background: var(--bg-grad); padding-top:10px;">
+                <button class="btn-ghost" onclick="location.reload()">На главную</button>
+            </div>
         </div>
 
     </div>
@@ -217,225 +273,274 @@
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlYWl4bmZ2ZXpxZ2hvcmhqaXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY4MzQ1NDYsImV4cCI6MjA4MjQxMDU0Nn0.g7WeXk414ySnUXNrUryZw4EOCYEXdKkFmaECIZ542cI';
         // ==========================================
 
-        // ИСПРАВЛЕНИЕ: Используем имя 'sbClient' вместо 'supabase', чтобы избежать конфликта с библиотекой
         const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        let userData = {
+        // Хранилище ответов
+        const answers = {
             name: '',
-            answers: {}
+            data: {}
         };
 
-        let currentQuestionIndex = 0;
-
+        // База вопросов (Type: 'text', 'long', 'number', 'yesno')
         const questions = [
             {
-                key: 'alcohol_pref',
-                title: '🍷 Что будем пить?',
-                type: 'select',
-                options: ['Виски/Бурбон', 'Вино (Красное/Белое)', 'Шампанское', 'Водка', 'Коктейли', 'Я не пью'],
-                placeholder: 'Выбери напиток'
+                key: 'alcohol_details',
+                title: '🍷 Алкоголь',
+                desc: 'Что именно ты будешь пить? Пиши конкретно: марку, вид, белое/красное. Если не пьешь — пиши "Сок".',
+                type: 'long',
+                placeholder: 'Например: Виски Jameson, Вино красное полусладкое...'
             },
             {
-                key: 'food_pref',
-                title: '🍖 Главное блюдо',
-                type: 'grid',
-                options: ['Стейки', 'Шашлык', 'Рыба', 'Утка', 'Суши', 'Веган']
-            },
-            {
-                key: 'salad_pref',
-                title: '🥗 Какой салат обязан быть?',
+                key: 'soft_drinks_details',
+                title: '🥤 Безалкогольное',
+                desc: 'Чем запивать? Соки, кола, минералка? Укажи вкусы.',
                 type: 'text',
-                placeholder: 'Оливье? Шуба? Цезарь?'
+                placeholder: 'Кола зеро, сок апельсиновый...'
             },
             {
-                key: 'sausage_count',
-                title: '🥓 Сколько видов нарезки/колбасы нужно?',
-                type: 'number',
-                placeholder: 'Введи число (например: 3)'
+                key: 'hot_dishes_details',
+                title: '🍖 Горячее',
+                desc: 'Что хочешь видеть основным блюдом? Мясо, рыба, утка? Как приготовить?',
+                type: 'long',
+                placeholder: 'Хочу шашлык из свинины или запеченную утку...'
+            },
+            {
+                key: 'salads_details',
+                title: '🥗 Салаты',
+                desc: 'Без каких салатов НГ не наступит? Перечисли всё.',
+                type: 'long',
+                placeholder: 'Оливье с колбасой, шуба, цезарь...'
+            },
+            {
+                key: 'snacks_details',
+                title: '🧀 Закуски',
+                desc: 'Нарезки, бутерброды с икрой, сыры, оливки. Что любишь?',
+                type: 'long',
+                placeholder: 'Бутеры с икрой, сырная тарелка...'
+            },
+            {
+                key: 'entertainment',
+                title: '💃 Атмосфера',
+                desc: 'Какую музыку включить? Хочешь конкурсы или просто чилл?',
+                type: 'text',
+                placeholder: 'Меладзе, техно и никаких конкурсов...'
             },
             {
                 key: 'budget',
-                title: '💸 На какой бюджет (грн) рассчитываешь?',
+                title: '💸 Бюджет (грн)',
+                desc: 'На какую сумму рассчитываешь скидываться?',
                 type: 'number',
-                placeholder: 'Например: 1500'
+                placeholder: '1500'
             },
             {
-                key: 'wishes',
-                title: '✨ Есть особые пожелания или аллергии?',
-                type: 'textarea',
-                placeholder: 'Напиши сюда все, что важно...'
+                key: 'will_help',
+                title: '👨‍🍳 Помощь',
+                desc: 'Ты готов(а) прийти раньше и помочь нарезать/накрыть?',
+                type: 'yesno' 
             }
         ];
 
-        function startSurvey() {
-            const nameInput = document.getElementById('userName');
-            if (!nameInput.value.trim()) {
-                alert('Пожалуйста, введи имя!');
+        let currentStep = -1; // -1 = Имя, 0+ = Вопросы
+
+        function nextStep(valFromBtn = null) {
+            // 1. Обработка Имени
+            if (currentStep === -1) {
+                const nameInp = document.getElementById('inputName');
+                if (!nameInp.value.trim()) {
+                    nameInp.style.borderBottomColor = 'red';
+                    return;
+                }
+                answers.name = nameInp.value.trim();
+                currentStep = 0;
+                renderQuestion();
                 return;
             }
-            userData.name = nameInput.value.trim();
-            switchScreen('screen-quiz');
-            renderQuestion();
-        }
 
-        function switchScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
+            // 2. Обработка текущего вопроса
+            const q = questions[currentStep];
+            let val = valFromBtn; // Если нажали кнопку Да/Нет
 
-        function updateProgress() {
-            const percent = ((currentQuestionIndex) / questions.length) * 100;
-            document.getElementById('progressBar').style.width = percent + '%';
+            // Если это текстовое поле, берем значение из инпута
+            if (q.type !== 'yesno') {
+                const inp = document.getElementById('currentInput');
+                val = inp.value.trim();
+                if (!val) {
+                    inp.focus();
+                    inp.style.borderColor = 'red';
+                    return;
+                }
+            }
+
+            // Сохраняем ответ
+            answers.data[q.key] = val;
+
+            // 3. Переход к следующему
+            currentStep++;
+            if (currentStep < questions.length) {
+                renderQuestion();
+            } else {
+                saveAndFinish();
+            }
         }
 
         function renderQuestion() {
-            const q = questions[currentQuestionIndex];
-            document.getElementById('qTitle').innerText = q.title.replace('{name}', userData.name);
-            const contentDiv = document.getElementById('qContent');
-            contentDiv.innerHTML = '';
+            // Скрываем все экраны, показываем динамический
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('dynamic-screen').classList.add('active');
 
-            if (q.type === 'text' || q.type === 'number') {
-                contentDiv.innerHTML = `<input type="${q.type}" id="currInput" placeholder="${q.placeholder}" autocomplete="off">`;
-                setTimeout(() => document.getElementById('currInput').focus(), 100);
-            } 
-            else if (q.type === 'textarea') {
-                contentDiv.innerHTML = `<textarea id="currInput" rows="4" placeholder="${q.placeholder}"></textarea>`;
-            }
-            else if (q.type === 'select') {
-                let html = `<select id="currInput"><option value="" disabled selected>${q.placeholder}</option>`;
-                q.options.forEach(opt => html += `<option value="${opt}">${opt}</option>`);
-                html += `</select>`;
-                contentDiv.innerHTML = html;
-            }
-            else if (q.type === 'grid') {
-                let html = `<div class="options-grid">`;
-                q.options.forEach(opt => {
-                    html += `<div class="option-card" onclick="selectOption(this, '${opt}')">${opt}</div>`;
-                });
-                html += `</div><input type="hidden" id="currInput">`;
-                contentDiv.innerHTML = html;
-            }
+            const q = questions[currentStep];
+            
+            // Анимация текста
+            const titleEl = document.getElementById('qTitle');
+            const descEl = document.getElementById('qDesc');
+            
+            titleEl.innerText = q.title;
+            descEl.innerText = q.desc;
 
-            updateProgress();
-        }
+            // Рендер инпута
+            const container = document.getElementById('qInputArea');
+            container.innerHTML = '';
+            
+            const btnNext = document.getElementById('nextBtn');
 
-        function selectOption(el, value) {
-            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
-            el.classList.add('selected');
-            document.getElementById('currInput').value = value;
-            setTimeout(nextQuestion, 300);
-        }
-
-        async function nextQuestion() {
-            const input = document.getElementById('currInput');
-            const val = input.value.trim();
-            const q = questions[currentQuestionIndex];
-
-            if (!val && q.type !== 'textarea') {
-                alert('Пожалуйста, ответьте на вопрос');
-                return;
-            }
-
-            userData.answers[q.key] = val;
-            currentQuestionIndex++;
-
-            if (currentQuestionIndex < questions.length) {
-                renderQuestion();
+            if (q.type === 'yesno') {
+                btnNext.style.display = 'none'; // Скрываем кнопку "Далее", выбор сразу переключает
+                container.innerHTML = `
+                    <div class="yes-no-grid">
+                        <div class="btn-choice" onclick="nextStep(true)">Да, конечно</div>
+                        <div class="btn-choice" onclick="nextStep(false)">Не, я гость</div>
+                    </div>
+                `;
             } else {
-                await finishSurvey();
+                btnNext.style.display = 'block';
+                btnNext.innerText = 'Дальше';
+                
+                let inputTag = '';
+                if (q.type === 'long') {
+                    inputTag = `<textarea class="custom-input" id="currentInput" placeholder="${q.placeholder}"></textarea>`;
+                } else if (q.type === 'number') {
+                    inputTag = `<input type="number" class="custom-input" id="currentInput" placeholder="${q.placeholder}" inputmode="numeric">`;
+                } else {
+                    inputTag = `<input type="text" class="custom-input" id="currentInput" placeholder="${q.placeholder}" autocomplete="off">`;
+                }
+                container.innerHTML = inputTag;
+                
+                // Автофокус
+                setTimeout(() => {
+                    const el = document.getElementById('currentInput');
+                    if(el) el.focus();
+                }, 100);
             }
+
+            // Прогресс бар
+            const pct = ((currentStep + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
         }
 
-        async function finishSurvey() {
-            const btn = document.getElementById('nextBtn');
-            btn.innerText = 'Сохранение...';
-            btn.classList.add('loading');
+        async function saveAndFinish() {
+            document.getElementById('dynamic-screen').classList.remove('active');
+            const finishScreen = document.getElementById('step-finish');
+            finishScreen.classList.add('active');
+            
+            // Формируем объект для БД
+            const payload = {
+                user_name: answers.name,
+                alcohol_details: answers.data.alcohol_details,
+                soft_drinks_details: answers.data.soft_drinks_details,
+                hot_dishes_details: answers.data.hot_dishes_details,
+                salads_details: answers.data.salads_details,
+                snacks_details: answers.data.snacks_details,
+                entertainment: answers.data.entertainment,
+                budget: parseInt(answers.data.budget) || 0,
+                will_help: answers.data.will_help
+            };
 
-            // Используем sbClient
             const { error } = await sbClient
-                .from('ny_party')
-                .insert({
-                    user_name: userData.name,
-                    alcohol_pref: userData.answers.alcohol_pref,
-                    food_pref: userData.answers.food_pref,
-                    salad_pref: userData.answers.salad_pref,
-                    sausage_count: parseInt(userData.answers.sausage_count) || 0,
-                    budget: parseInt(userData.answers.budget) || 0,
-                    wishes: userData.answers.wishes
-                });
+                .from('ny_party_detailed') // ВАЖНО: новая таблица
+                .insert(payload);
 
             if (error) {
-                alert('Ошибка сохранения: ' + error.message);
-                btn.innerText = 'Попробовать снова';
-                btn.classList.remove('loading');
-            } else {
-                switchScreen('screen-finish');
+                alert('Ошибка сохранения! Сделай скриншот ответов :( ' + error.message);
             }
         }
 
-        async function showStats() {
-            switchScreen('screen-stats');
-            const content = document.getElementById('statsContent');
-            content.innerHTML = '<p>Загружаем данные...</p>';
+        async function loadStats() {
+            // Показываем экран статистики
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-stats').classList.add('active');
+            document.getElementById('step-stats').style.display = 'flex';
 
-            // Используем sbClient
+            const container = document.getElementById('statsContent');
+            
             const { data, error } = await sbClient
-                .from('ny_party')
-                .select('*');
+                .from('ny_party_detailed')
+                .select('*')
+                .order('created_at', { ascending: false });
 
-            if (error) {
-                content.innerHTML = 'Ошибка загрузки';
-                console.error(error);
+            if (error || !data) {
+                container.innerHTML = 'Ошибка загрузки данных';
                 return;
             }
 
             if (data.length === 0) {
-                content.innerHTML = '<p>Пока никто не голосовал.</p>';
+                container.innerHTML = '<p>Пока никто не заполнил анкету.</p>';
                 return;
             }
 
-            const totalPeople = data.length;
-            const totalBudget = data.reduce((acc, row) => acc + (row.budget || 0), 0);
-            const avgBudget = Math.round(totalBudget / totalPeople);
+            // Рендер статистики
+            const totalBudget = data.reduce((sum, r) => sum + (r.budget || 0), 0);
+            const avgBudget = Math.round(totalBudget / data.length);
+            const helpers = data.filter(r => r.will_help).length;
 
-            const alcoMap = {};
-            data.forEach(r => { if(r.alcohol_pref) alcoMap[r.alcohol_pref] = (alcoMap[r.alcohol_pref] || 0) + 1; });
-            
-            // Защита если нет алкоголя в базе
-            let topAlcohol = "Нет данных";
-            if (Object.keys(alcoMap).length > 0) {
-                topAlcohol = Object.keys(alcoMap).reduce((a, b) => alcoMap[a] > alcoMap[b] ? a : b);
-            }
-
-            const salads = data.map(r => r.salad_pref).filter(Boolean).join(', ');
-            const avgSausage = Math.round(data.reduce((acc, row) => acc + (row.sausage_count || 0), 0) / totalPeople);
-
-            content.innerHTML = `
-                <div class="stat-item">
-                    <div style="font-size:12px; color:#94A3B8;">Всего участников</div>
-                    <div class="stat-value">👤 ${totalPeople}</div>
-                </div>
-                <div class="stat-item">
-                    <div style="font-size:12px; color:#94A3B8;">Средний бюджет</div>
-                    <div class="stat-value">💰 ${avgBudget} грн</div>
-                </div>
-                <div class="stat-item">
-                    <div style="font-size:12px; color:#94A3B8;">Лидер по алкоголю</div>
-                    <div class="stat-value">🏆 ${topAlcohol}</div>
-                </div>
-                <div class="stat-item">
-                    <div style="font-size:12px; color:#94A3B8;">В среднем видов нарезки</div>
-                    <div class="stat-value">🥓 ${avgSausage} вида</div>
-                </div>
-                <div class="stat-item">
-                    <div style="font-size:12px; color:#94A3B8;">Запросы на салаты</div>
-                    <div style="margin-top:5px; font-size:14px; line-height:1.4;">${salads}</div>
-                </div>
-                <h3>Кто голосовал:</h3>
-                <div style="font-size:14px; color:#ccc;">
-                    ${data.map(u => `• ${u.user_name}`).join('<br>')}
+            let html = `
+                <div class="yes-no-grid">
+                    <div style="background:var(--primary); padding:15px; border-radius:12px; text-align:center; color:#fff;">
+                        <div style="font-size:24px; font-weight:800;">${data.length}</div>
+                        <div style="font-size:12px; opacity:0.8;">Гостей</div>
+                    </div>
+                    <div style="background:#0F172A; border:1px solid #334155; padding:15px; border-radius:12px; text-align:center;">
+                        <div style="font-size:24px; font-weight:800; color:var(--accent);">${avgBudget} ₴</div>
+                        <div style="font-size:12px; opacity:0.8;">Ср. чек</div>
+                    </div>
                 </div>
             `;
+
+            // Функция для генерации карточки со списком
+            const renderListCard = (title, field) => {
+                const items = data
+                    .filter(r => r[field]) // только если есть ответ
+                    .map(r => `
+                        <div class="stat-list-item">
+                            <span>${r[field]}</span>
+                            <span class="stat-author">${r.user_name}</span>
+                        </div>
+                    `).join('');
+                
+                return `
+                    <div class="stat-card">
+                        <div class="stat-title">${title}</div>
+                        ${items || '<div style="font-size:12px; opacity:0.5;">Нет пожеланий</div>'}
+                    </div>
+                `;
+            };
+
+            html += renderListCard('🍷 Алкоголь', 'alcohol_details');
+            html += renderListCard('🍖 Горячее', 'hot_dishes_details');
+            html += renderListCard('🥗 Салаты', 'salads_details');
+            html += renderListCard('🧀 Закуски', 'snacks_details');
+            html += renderListCard('🥤 Безалкогольное', 'soft_drinks_details');
+            html += renderListCard('🎵 Музыка и движ', 'entertainment');
+            
+            // Список помощников
+            const helpersNames = data.filter(r => r.will_help).map(r => r.user_name).join(', ');
+            html += `
+                <div class="stat-card" style="border-color:var(--accent);">
+                    <div class="stat-title">👨‍🍳 Команда поваров</div>
+                    <div style="font-size:14px;">${helpersNames || 'Пока никто не вызвался'}</div>
+                </div>
+            `;
+
+            container.innerHTML = html;
         }
     </script>
 </body>
